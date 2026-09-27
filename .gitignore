@@ -1,0 +1,6 @@
+.env
+
+.idea
+backend/.venv
+backend/.idea
+.claude/
