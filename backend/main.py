@@ -4,10 +4,11 @@ from fastapi import FastAPI
 from langchain_ollama import ChatOllama
 from pydantic import BaseModel
 
-from app.tools import search_web
+from app.agent import agent
 app = FastAPI(
     title="Mini Research Agent",
-    version="0.1.0"
+    description="A simple agentic research system powered by Ollama and LangChain",
+    version="1.0.0"
 )
 
 
@@ -15,19 +16,32 @@ llm=ChatOllama(
     model="llama3.2",
     base_url=os.getenv("OLLAMA_BASE_URL", "http://ollama:11434"),
 )
-class SearchRequest(BaseModel):
-    query: str
+class ResearchRequest(BaseModel):
+    topic: str
+
+
+class ResearchResponse(BaseModel):
+    topic: str
+    answer: str
 @app.get("/health")
 def health():
     return {
         "status": "ok",
         "service": "research-agent"
     }
-@app.post("/search")
-def chat(request: SearchRequest):
-    result  = search_web.invoke({
-        "query": request.query,
+@app.post("/search",response_model=ResearchResponse)
+def chat(request: ResearchRequest):
+    result  = agent.invoke({
+        "messages" : [
+            {
+                "role":"user",
+                "content":request.topic
+            }
+        ]
     })
-    return {
-        "response": result
-    }
+    messages = result["messages"]
+    final_message = messages[-1]
+    return ResearchResponse(
+        topic=request.topic,
+        answer=final_message.content
+    )

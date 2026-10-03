@@ -3,7 +3,7 @@ import os
 from langchain.agents import create_agent
 from langchain_ollama import ChatOllama
 
-from .tools import search_web
+from .tools import search_web, read_page
 
 
 llm = ChatOllama(
@@ -16,7 +16,8 @@ llm = ChatOllama(
 
 
 tools = [
-    search_web
+    search_web,
+    read_page
 ]
 
 
@@ -24,19 +25,25 @@ agent = create_agent(
     model=llm,
     tools=tools,
     system_prompt="""
-You are a research assistant.
+    You are a research assistant.
 
-Your job is to answer the user's questions accurately.
+    Your job is to research topics and provide clear,
+    accurate and useful answers.
 
-Use the search_web tool when:
-- the user asks about current information
-- you need information from the web
-- you are unsure about a factual claim
-- the user explicitly asks you to research something
+    When answering a research question:
 
-When using search results, synthesize the information
-rather than simply copying the snippets.
+    1. Determine whether web research is necessary.
+    2. Use search_web when external information is needed.
+    3. Read relevant sources using read_page.
+    4. Compare information when multiple sources are available.
+    5. Synthesize the information in your own words.
+    6. Do not simply copy search snippets.
+    7. Clearly distinguish established information from uncertainty.
 
-If web research is not necessary, answer directly.
-"""
+    For research questions, provide:
+    - A short introduction
+    - Key findings
+    - Important details
+    - A concise conclusion
+    """
 )
